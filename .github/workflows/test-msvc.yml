@@ -1,0 +1,29 @@
+name: test-msvc
+on:
+  push:
+    branches:
+    - test-msvc
+
+permissions:
+  contents: read
+
+jobs:
+  flags:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: rustup toolchain install stable --profile minimal
+      - run: ./ci-msvc/run.ps1
+        shell: pwsh
+  test:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        features: ['', '--features=parallel']
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo test ${{ matrix.features }}
